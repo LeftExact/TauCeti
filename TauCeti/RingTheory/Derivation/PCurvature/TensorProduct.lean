@@ -8,21 +8,17 @@ module
 public import TauCeti.RingTheory.Connection.TensorProduct
 public import TauCeti.RingTheory.Derivation.PCurvature.Basic
 import Mathlib.Data.Nat.Choose.Dvd
-import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # `p`-curvature of the tensor product of connections
 
 For connections `c₁ : ModuleConnection (KaehlerDifferential.D R A) M` and
 `c₂ : ModuleConnection (KaehlerDifferential.D R A) N` in exponential characteristic `p`, this file
-proves the iterated Leibniz formula for `(c₁.tensor c₂).evalDerivation D ^ k` and Katz's
-tensor-product `p`-curvature formula:
+proves Katz's tensor-product `p`-curvature formula:
 `(c₁.tensor c₂).pCurvature p D = (c₁.pCurvature p D).rTensor N + (c₂.pCurvature p D).lTensor M`.
 
 ## Main results
 
-* `TauCeti.ModuleConnection.evalDerivation_tensor_pow_tmul`: iterated Leibniz rule for
-  `(c₁.tensor c₂).evalDerivation D ^ k` on pure tensors.
 * `TauCeti.ModuleConnection.pCurvature_tensor_tmul`, `TauCeti.ModuleConnection.pCurvature_tensor`:
   Katz's tensor-product `p`-curvature law ([Kat72, Remark 6.0.1]):
   `ψ_{p, M ⊗ N}(D) = ψ_{p, M}(D) ⊗ id_N + id_M ⊗ ψ_{p, N}(D)`.
@@ -43,28 +39,6 @@ namespace TauCeti.ModuleConnection
 variable {R A M N : Type*} [CommRing R] [CommRing A] [Algebra R A]
   [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
   [AddCommGroup N] [Module A N] [Module R N] [IsScalarTower R A N]
-
-/-- Iterated Leibniz formula for `(c₁.tensor c₂).evalDerivation D ^ k` on a pure tensor. -/
-theorem evalDerivation_tensor_pow_tmul (c₁ : ModuleConnection (KaehlerDifferential.D R A) M)
-    (c₂ : ModuleConnection (KaehlerDifferential.D R A) N) (D : Derivation R A A) (k : ℕ)
-    (m : M) (n : N) :
-    ((c₁.tensor c₂).evalDerivation D ^ k) (m ⊗ₜ[A] n) =
-      ∑ j ∈ Finset.range (k + 1),
-        (k.choose j) •
-          (((c₁.evalDerivation D ^ j) m) ⊗ₜ[A] ((c₂.evalDerivation D ^ (k - j)) n)) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', mul_apply_eq_comp, ih, map_sum]
-    simp only [map_nsmul, evalDerivation_tensor_tmul, nsmul_add, Finset.sum_add_distrib]
-    rw [Finset.sum_choose_succ_nsmul (fun i j ↦
-      ((c₁.evalDerivation D ^ i) m) ⊗ₜ[A] ((c₂.evalDerivation D ^ j) n)) k, add_comm]
-    congr 1
-    · refine Finset.sum_congr rfl fun j hj ↦ ?_
-      have hjle : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-      rw [Nat.sub_add_comm hjle, pow_succ', mul_apply_eq_comp]
-    · refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [pow_succ', mul_apply_eq_comp]
 
 /-- **Katz's tensor-product `p`-curvature formula** ([Kat72, Remark 6.0.1]) on pure tensors:
 `ψ_{p, M ⊗ N}(D)(m ⊗ n) = ψ_{p, M}(D)(m) ⊗ n + m ⊗ ψ_{p, N}(D)(n)`. -/
